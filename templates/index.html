@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NetGuard Firewall Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- Header -->
+
+        <header>
+            <h1> NetGuard</h1>
+            <p>Mini Firewall Monitoring System</p>
+            <span class="status">● Firewall Simulator Active</span>
+        </header>
+
+        <!-- Statistics -->
+
+        <section class="stats">
+
+            <div class="card">
+                <h3>Total Connections</h3>
+                <p>{{ total }}</p>
+            </div>
+
+            <div class="card allowed-card">
+                <h3>Allowed Connections</h3>
+                <p>{{ allowed }}</p>
+            </div>
+
+            <div class="card blocked-card">
+                <h3>Blocked Connections</h3>
+                <p>{{ blocked }}</p>
+            </div>
+
+        </section>
+
+        <!-- Network Controls -->
+
+        <section class="controls">
+
+            <h2>Network Controls</h2>
+
+            <p>Generate simulated network traffic to test firewall rules.</p>
+
+            <a href="{{ url_for('simulate') }}" class="simulate-btn">
+                + Simulate Traffic
+            </a>
+
+        </section>
+
+        <!-- Activity Logs -->
+
+        <section class="logs">
+
+            <h2>Network Activity Logs</h2>
+
+            <div class="filters">
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search IP address..."
+        onkeyup="filterLogs()"
+    >
+
+    <select id="decisionFilter" onchange="filterLogs()">
+        <option value="ALL">All Connections</option>
+        <option value="ALLOWED">Allowed Only</option>
+        <option value="BLOCKED">Blocked Only</option>
+    </select>
+
+</div>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>IP Address</th>
+                        <th>Port</th>
+                        <th>Decision</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for log in logs %}
+
+                    <tr class="log-row">
+
+                        <td>{{ log["Timestamp"] }}</td>
+
+                        <td>{{ log["IP Address"] }}</td>
+
+                        <td>{{ log["Port"] }}</td>
+
+                        <td>
+
+                            {% if log["Decision"] == "ALLOWED" %}
+
+                                <span class="allowed">
+                                    ALLOWED
+                                </span>
+
+                            {% else %}
+
+                                <span class="blocked">
+                                    BLOCKED
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="4">
+                            No network activity recorded yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </div>
+<script>
+
+function filterLogs() {
+
+    let searchInput = document.getElementById("searchInput").value.toLowerCase();
+
+    let decisionFilter = document.getElementById("decisionFilter").value;
+
+    let rows = document.querySelectorAll(".log-row");
+
+    rows.forEach(function(row) {
+
+        let ipAddress = row.cells[1].textContent.toLowerCase();
+
+        let decision = row.cells[3].textContent.trim();
+
+        let matchesIP = ipAddress.includes(searchInput);
+
+        let matchesDecision = decisionFilter === "ALL" || decision.includes(decisionFilter);
+
+        if (matchesIP && matchesDecision) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+
+    });
+
+}
+
+</script>
+</body>
+<script>
+
+function filterLogs() {
+
+    let searchInput = document.getElementById("searchInput").value.toLowerCase();
+
+    let decisionFilter = document.getElementById("decisionFilter").value;
+
+    let rows = document.querySelectorAll(".log-row");
+
+    rows.forEach(function(row) {
+
+        let ipAddress = row.cells[1].textContent.toLowerCase();
+
+        let decision = row.cells[3].textContent.trim();
+
+        let matchesIP = ipAddress.includes(searchInput);
+
+        let matchesDecision = decisionFilter === "ALL" || decision.includes(decisionFilter);
+
+        if (matchesIP && matchesDecision) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+
+    });
+
+}
+
+</script>
+</html>
